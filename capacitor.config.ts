@@ -1,5 +1,6 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
+// Android APK build configuration.
 const config: CapacitorConfig = {
   appId: 'com.youtubewhite.clone',
   appName: 'YouTube',
