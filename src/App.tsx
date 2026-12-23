@@ -21,6 +21,13 @@ import {useLocalStore} from './hooks/useLocalStore';
 import {useRouter} from './hooks/useRouter';
 import type {ApiHealthStatus, ChannelProfile, ChannelVideo} from './types/youtube';
 
+// Capacitor Android runs the web app on https://localhost. Route API calls
+// to the deployed backend there; regular web deployments remain same-origin.
+const API_BASE_URL =
+  window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+    ? 'https://youtube-white-clone.onrender.com'
+    : '';
+
 export default function App() {
   const {route, navigate, goBack} = useRouter();
   const store = useLocalStore();
@@ -53,7 +60,7 @@ export default function App() {
 
   useEffect(() => {
     let active = true;
-    fetch('/api/health')
+    fetch(`${API_BASE_URL}/api/health`)
       .then((res) => res.json())
       .then((data: ApiHealthStatus) => {
         if (active && typeof data?.apiConfigured === 'boolean') {
@@ -78,7 +85,7 @@ export default function App() {
       channel?: ChannelProfile;
     }> => {
       try {
-        const response = await fetch('/api/youtube/import', {
+        const response = await fetch(`${API_BASE_URL}/api/youtube/import`, {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({url}),
