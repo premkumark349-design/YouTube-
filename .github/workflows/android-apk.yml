@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
+      - main
       - add-android-apk-build
     paths:
       - 'src/**'
