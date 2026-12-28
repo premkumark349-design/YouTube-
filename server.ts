@@ -621,6 +621,32 @@ async function loadPublicFeed(
 async function startServer() {
   const app = express();
   app.disable('x-powered-by');
+
+  // Capacitor Android serves the bundled app from https://localhost and
+  // therefore needs an explicit CORS response when calling the hosted API.
+  // Browser deployments remain same-origin and do not need CORS.
+  const allowedAppOrigins = new Set([
+    'https://localhost',
+    'http://localhost',
+    'capacitor://localhost',
+    'ionic://localhost',
+  ]);
+  app.use((req: Request, res: Response, next) => {
+    const origin = req.headers.origin;
+    if (origin && allowedAppOrigins.has(origin)) {
+      res.setHeader('Access-Control-Allow-Origin', origin);
+      res.setHeader('Vary', 'Origin');
+      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+      res.setHeader('Access-Control-Max-Age', '86400');
+    }
+    if (req.method === 'OPTIONS') {
+      res.status(204).end();
+      return;
+    }
+    next();
+  });
+
   app.use(express.json({limit: '16kb'}));
 
   app.get('/api/health', (_req: Request, res: Response) => {
